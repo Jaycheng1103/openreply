@@ -13,6 +13,20 @@ export async function GET(request: NextRequest) {
   const token = searchParams.get("hub.verify_token");
   const challenge = searchParams.get("hub.challenge");
 
+  // Diagnostic (no secret values): helps distinguish "Meta never reached us"
+  // from "verify token mismatch" when dashboard verification fails.
+  console.log(
+    "[webhook-verify]",
+    JSON.stringify({
+      mode,
+      tokenLength: token?.length ?? null,
+      expectedLength: process.env.WEBHOOK_VERIFY_TOKEN?.length ?? null,
+      tokenMatch: token === process.env.WEBHOOK_VERIFY_TOKEN,
+      hasChallenge: Boolean(challenge),
+      userAgent: request.headers.get("user-agent"),
+    })
+  );
+
   if (mode === "subscribe" && token === process.env.WEBHOOK_VERIFY_TOKEN) {
     return new NextResponse(challenge, { status: 200 });
   }
